@@ -1,0 +1,37 @@
+{% extends 'news/base.html' %}
+{% block content %}
+<div class="main-wrapper">
+    <section>
+        <h2 style="margin-bottom: 30px;">Search news</h2>
+        <div style="background: var(--qaz-light-gray); padding: 40px; border-radius: 30px;">
+            <form action="{% url 'search' %}" method="GET">
+                <p style="font-weight: 600; margin-bottom: 15px;">Enter news title or description</p>
+                <input type="text" name="q" placeholder="Title or Description" 
+                        style="width: 100%; padding: 15px 20px; border-radius: 10px; border: 1px solid #ddd; margin-bottom: 20px; font-family: inherit; box-sizing: border-box;">
+                <button type="submit" 
+                        style="background: var(--qaz-blue); color: white; border: none; padding: 12px 40px; border-radius: 10px; font-weight: 600; cursor: pointer;">
+                    Search
+                </button>
+            </form>
+        </div>
+    </section>
+    <aside>
+        <h2 style="font-size: 20px; margin-bottom: 30px; margin-top: 0;">Advertising</h2>
+        <div class="ads-container">
+             {% for ad in ads %}
+             <a href="{{ ad.link|default:'#' }}" target="_blank" style="text-decoration: none; display: block;">
+                <div class="ad-placeholder" 
+                     style="background-image: url('{% if ad.image_url %}{{ ad.image_url }}{% elif ad.image %}{{ ad.image.url }}{% endif %}'); 
+                            background-size: cover; background-position: center;">
+                    {% if not ad.image_url and not ad.image %}
+                        {{ ad.title }}
+                    {% endif %}
+                </div>
+             </a>
+             {% empty %}
+                <div class="ad-placeholder">Тут может быть ваша реклама</div>
+             {% endfor %}
+        </div>
+    </aside>
+</div>
+{% endblock %}

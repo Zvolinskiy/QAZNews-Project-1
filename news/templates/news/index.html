@@ -1,0 +1,69 @@
+{% extends 'news/base.html' %}
+{% block content %}
+<section class="hot-news-block">
+    <h2>Hot news today</h2>
+    <div class="hot-grid">
+        {% for post in hot_posts %}
+        <a href="{% url 'read_news' post.pk %}" class="placeholder-img" 
+           style="background-image: url('{% if post.image_url %}{{ post.image_url }}{% elif post.image %}{{ post.image.url }}{% endif %}'); 
+                  background-size: cover; background-position: center; text-decoration: none;">
+            <div class="hot-overlay-text">
+                {{ post.title|truncatechars:55 }}
+                <br><small style="font-weight: 300; font-size: 12px;">{{ post.created_at|date:"d.m.Y" }}</small>
+            </div>
+        </a>
+        {% empty %}
+        <p style="padding: 20px;">В админке пока нет новостей с отметкой "Hot".</p>
+        {% endfor %}
+    </div>
+</section>
+<div class="main-wrapper">
+    <section>
+        <h2 style="margin-bottom: 30px;">All news</h2>
+        {% for post in latest_posts %}
+        <div class="news-item-card">
+            <div class="placeholder-thumb" style="overflow: hidden; padding: 0;">
+                {% if post.image_url %}
+                    <img src="{{ post.image_url }}" alt="{{ post.title }}" style="width: 100%; height: 100%; object-fit: cover;">
+                {% elif post.image %}
+                    <img src="{{ post.image.url }}" alt="{{ post.title }}" style="width: 100%; height: 100%; object-fit: cover;">
+                {% else %}
+                    <div style="background: #eee; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;">
+                        No Image
+                    </div>
+                {% endif %}
+            </div>
+            <div class="news-content">
+                <span class="category-tag">#{{ post.category.name }}</span>
+                <h3>{{ post.title }}</h3>
+                <p>{{ post.description|truncatewords:20 }}</p>
+                <a href="{% url 'read_news' post.pk %}" style="color: var(--qaz-blue); font-weight: bold; text-decoration: none; font-size: 12px;">READ</a>
+            </div>
+        </div>
+        {% empty %}
+        <p>Новостей пока нет.</p>
+        {% endfor %}
+    </section>
+    <aside>
+        <h2 style="font-size: 20px; margin-bottom: 30px;">Advertising</h2>
+        <div class="ads-container">
+            {% for ad in ads %}
+            <a href="{{ ad.link|default:'#' }}" target="_blank" style="text-decoration: none; display: block;">
+                <div class="ad-placeholder" 
+                     style="background-image: url('{% if ad.image_url %}{{ ad.image_url }}{% elif ad.image %}{{ ad.image.url }}{% endif %}'); 
+                            background-size: cover; background-position: center;">
+                    {% if not ad.image_url and not ad.image %}
+                        {{ ad.title }}
+                    {% endif %}
+                </div>
+            </a>
+            {% empty %}
+            <div class="ad-placeholder">Тут может быть ваша реклама</div>
+            {% endfor %}
+        </div>
+    </aside>
+</div> 
+<div style="width: 100%; text-align: center; margin: 50px 0; clear: both;">
+    <a href="{% url 'all_news' %}" style="color: var(--qaz-blue); font-weight: bold; text-decoration: none; font-size: 18px;">See All</a>
+</div>
+{% endblock %}
